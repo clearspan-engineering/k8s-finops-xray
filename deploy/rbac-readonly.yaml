@@ -1,0 +1,46 @@
+# Least-Privilege Read-Only RBAC for k8s-finops-xray (`kubectl-xray`)
+# Grants strictly read-only get/list permissions on workload/capacity metadata.
+# Explicitly excludes Secrets, ConfigMaps, Pods/exec, and all mutating verbs.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: k8s-finops-xray-readonly
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: k8s-finops-xray-readonly
+rules:
+  - apiGroups: [""]
+    resources:
+      - nodes
+      - pods
+      - persistentvolumeclaims
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+      - statefulsets
+    verbs: ["get", "list"]
+  - apiGroups: ["policy"]
+    resources:
+      - poddisruptionbudgets
+    verbs: ["get", "list"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources:
+      - pods
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: k8s-finops-xray-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: k8s-finops-xray-readonly
+subjects:
+  - kind: ServiceAccount
+    name: k8s-finops-xray-readonly
+    namespace: kube-system

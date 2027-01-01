@@ -1,0 +1,4 @@
+bin/
+*.md.out
+*.json.out
+.DS_Store
